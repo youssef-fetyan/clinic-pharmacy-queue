@@ -1,0 +1,172 @@
+name: clinic-queue
+
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: kafka
+    hostname: kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xmx384m -Xms256m"
+    mem_limit: 768m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # Creates the six topics (raw, clean, dlq), then exits
+  kafka-init:
+    image: apache/kafka:3.9.1
+    container_name: kafka-init
+    mem_limit: 256m
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        for topic in clinic-events-raw pharmacy-events-raw clinic-events-clean pharmacy-events-clean clinic-events-dlq pharmacy-events-dlq; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic $$topic --partitions 3 --replication-factor 1
+        done
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    mem_limit: 384m
+    ports:
+      # Override via PG_HOST_PORT=5433 if a local host PostgreSQL already occupies 5432
+      - "${PG_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: clinic_queue
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # SQL files here run only when the database is created for the first time
+      - ../database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d clinic_queue"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  nifi:
+    image: apache/nifi:2.10.0
+    container_name: nifi
+    hostname: nifi
+    mem_limit: 1792m
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    ports:
+      - "8443:8443"
+    environment:
+      SINGLE_USER_CREDENTIALS_USERNAME: admin
+      SINGLE_USER_CREDENTIALS_PASSWORD: adminadmin123
+      NIFI_WEB_PROXY_HOST: localhost:8443
+      NIFI_JVM_HEAP_INIT: 512m
+      NIFI_JVM_HEAP_MAX: 1024m
+    volumes:
+      - nifi-conf:/opt/nifi/nifi-current/conf
+      - nifi-database:/opt/nifi/nifi-current/database_repository
+      - nifi-flowfile:/opt/nifi/nifi-current/flowfile_repository
+      - nifi-content:/opt/nifi/nifi-current/content_repository
+      - nifi-provenance:/opt/nifi/nifi-current/provenance_repository
+      - nifi-state:/opt/nifi/nifi-current/state
+      - ../nifi/flow:/opt/nifi/nifi-current/flows
+
+  # Dedicated Clinic Structured Streaming service (Spark UI: http://localhost:4040)
+  spark-clinic:
+    build: ./spark
+    image: clinic-queue-spark:3.5.7
+    container_name: spark-clinic
+    user: root
+    restart: unless-stopped
+    mem_limit: 1280m
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4040:4040"
+    volumes:
+      - ../spark:/opt/spark-app
+      - spark-checkpoints:/checkpoints
+    environment:
+      PYTHONPATH: /opt/spark-app
+      PYTHONUNBUFFERED: "1"
+      MALLOC_ARENA_MAX: "2"
+      PYTHONDONTWRITEBYTECODE: "1"
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 512m
+      - --conf
+      - "spark.driver.extraJavaOptions=-XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=128m"
+      - /opt/spark-app/clinic_job/job.py
+
+  # Dedicated Pharmacy Structured Streaming service (Spark UI: http://localhost:4041)
+  spark-pharmacy:
+    build: ./spark
+    image: clinic-queue-spark:3.5.7
+    container_name: spark-pharmacy
+    user: root
+    restart: unless-stopped
+    mem_limit: 1280m
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4041:4041"
+    volumes:
+      - ../spark:/opt/spark-app
+      - spark-checkpoints:/checkpoints
+    environment:
+      PYTHONPATH: /opt/spark-app
+      PYTHONUNBUFFERED: "1"
+      MALLOC_ARENA_MAX: "2"
+      PYTHONDONTWRITEBYTECODE: "1"
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 512m
+      - --conf
+      - "spark.driver.extraJavaOptions=-XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=128m"
+      - /opt/spark-app/pharmacy_job/job.py
+
+volumes:
+  kafka-data:
+  postgres-data:
+  nifi-conf:
+  nifi-database:
+  nifi-flowfile:
+  nifi-content:
+  nifi-provenance:
+  nifi-state:
+  spark-checkpoints:

@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Real-Time Outpatient Clinic &amp; Pharmacy Queue Monitoring Pipeline</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 15mm 14mm;
+    @bottom-left {
+      content: "Real-Time Outpatient Clinic & Pharmacy Queue Monitoring Pipeline — Technical Architecture Report";
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #475569;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.48;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Compact Page-1 Title Header (No Cover Page) */
+  .report-header {
+    border-top: 4px solid #0f4c81;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding: 10px 0 10px 0;
+    margin-bottom: 14px;
+  }
+
+  .report-kicker {
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #0284c7;
+    margin-bottom: 3px;
+  }
+
+  .report-title {
+    font-size: 18pt;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.18;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.015em;
+  }
+
+  .report-subtitle {
+    font-size: 9.6pt;
+    color: #475569;
+    margin: 0 0 8px 0;
+  }
+
+  .tech-pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tech-pill {
+    display: inline-block;
+    font-size: 7.1pt;
+    font-weight: 600;
+    color: #0f4c81;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 3px;
+    padding: 1.5px 6px;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 12.2pt;
+    font-weight: 750;
+    color: #0f4c81;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 3px;
+    margin: 16px 0 7px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2 .sec-num {
+    display: inline-block;
+    color: #ffffff;
+    background: #0f4c81;
+    font-size: 8.6pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  h3 {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 11px 0 4px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 6.5px 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  ul, ol {
+    margin: 3px 0 8px 0;
+    padding-left: 18px;
+  }
+
+  li {
+    margin-bottom: 3px;
+  }
+
+  code {
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    font-size: 8.1pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0.5px 3.5px;
+    border-radius: 2.5px;
+    border: 0.5px solid #e2e8f0;
+  }
+
+  /* Summary Metric Strip */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 10px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .kpi-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 2.5px solid #0284c7;
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+
+  .kpi-val {
+    font-size: 12.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+
+  .kpi-lbl {
+    font-size: 7.3pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .kpi-sub {
+    font-size: 7.2pt;
+    color: #64748b;
+    margin-top: 1px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 10px 0;
+    font-size: 8pt;
+    line-height: 1.35;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th {
+    background: #0f4c81;
+    color: #ffffff;
+    font-weight: 650;
+    text-align: left;
+    padding: 4.5px 6.5px;
+    border: 1px solid #0f4c81;
+    font-size: 7.8pt;
+  }
+
+  th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+
+  td {
+    padding: 4px 6.5px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Callouts */
+  .callout {
+    background: #f8fafc;
+    border-left: 3.5px solid #0284c7;
+    border-top: 0.5px solid #e2e8f0;
+    border-right: 0.5px solid #e2e8f0;
+    border-bottom: 0.5px solid #e2e8f0;
+    border-radius: 0 4px 4px 0;
+    padding: 7px 10px;
+    margin: 8px 0 10px 0;
+    font-size: 8.6pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .callout-title {
+    font-weight: 700;
+    color: #0f4c81;
+    margin-bottom: 2px;
+    font-size: 8.7pt;
+  }
+
+  /* Code Blocks */
+  .code-block {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 4px;
+    padding: 7px 10px;
+    margin: 6px 0 10px 0;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 7.5pt;
+    line-height: 1.38;
+    white-space: pre;
+    overflow-x: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .code-caption {
+    font-size: 7.6pt;
+    font-weight: 600;
+    color: #475569;
+    margin: 6px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* SVG Diagram Container */
+  .svg-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 8px 8px 5px 8px;
+    margin: 8px 0 11px 0;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .svg-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .diagram-caption {
+    font-size: 8pt;
+    color: #475569;
+    margin-top: 5px;
+    text-align: left;
+    line-height: 1.35;
+  }
+
+  /* Figures (Screenshots) */
+  figure {
+    margin: 9px 0 11px 0;
+    padding: 7px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  figure img {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    page-break-inside: avoid;
+  }
+
+  figcaption {
+    font-size: 8pt;
+    color: #334155;
+    margin-top: 6px;
+    line-height: 1.38;
+    text-align: left;
+  }
+
+  /* Two-column layout helper for compact grids */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 6px 0 8px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 7px 9px;
+    font-size: 8.3pt;
+  }
+
+  .mini-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 8.8pt;
+    color: #0f4c81;
+  }
+
+  .challenge-card {
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #0f4c81;
+    border-radius: 3px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    background: #ffffff;
+    font-size: 8.4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .challenge-card strong.ch-title {
+    color: #0f172a;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 8.6pt;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 0.5px 4.5px;
+    border-radius: 2.5px;
+    text-transform: uppercase;
+  }
+
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-teal { background: #ccfbf1; color: #115e59; }
+  .b-amber { background: #fef3c7; color: #92400e; }
+  .b-red { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+
+<!-- COMPACT REPORT TITLE HEADER (PAGE 1 — NO COVER PAGE) -->
+<header class="report-header">
+  <div class="report-kicker">Technical Architecture &amp; Implementation Report</div>
+  <h1 class="report-title">Real-Time Outpatient Clinic &amp; Pharmacy Queue Monitoring Pipeline</h1>
+  <div class="report-subtitle">End-to-End Event Streaming, Automated ETL Data Quality Quarantine, Hybrid SLA Enforcement, and Live Operations Visualization</div>
+  <div class="tech-pill-bar">
+    <span class="tech-pill">Apache Kafka 3.9.1 (KRaft)</span>
+    <span class="tech-pill">Apache NiFi 2.10.0 ETL</span>
+    <span class="tech-pill">Apache Spark 3.5.7 Structured Streaming</span>
+    <span class="tech-pill">PostgreSQL 16</span>
+    <span class="tech-pill">Streamlit &amp; Plotly</span>
+    <span class="tech-pill">Docker Compose</span>
+  </div>
+</header>
+
+<!-- SECTION 1 -->
+<h2><span class="sec-num">1</span>Executive Summary</h2>
+<p>
+  Outpatient clinics and hospital pharmacies operate as tightly coupled queueing networks where check-in congestion, room turnover delays, and prescription bottlenecks cascade across departments within seconds. Conventional end-of-day batch reports expose Service Level Agreement (SLA) breaches only after patients have endured unacceptable waiting times, preventing real-time operational intervention such as reallocating consultation rooms or rebalancing dispensing counters.
+</p>
+<p>
+  This report documents the design, implementation, and live verification of a containerized, end-to-end real-time Big Data streaming platform for outpatient clinic and pharmacy queue monitoring. A stateful discrete-event Python simulator generates causally ordered kiosk check-ins, consultation room transitions, and pharmacy dispensing lifecycles alongside configurable recoverable and invalid fault injections. Events flow through <strong>Apache Kafka 3.9.1</strong> (KRaft mode, 6 topics, 3 partitions per topic) into an automated 12-processor <strong>Apache NiFi 2.10.0</strong> ETL pipeline that enforces strict schema contracts, normalizes timestamps and enumerations, enriches each valid record with a canonical UTC <code>ingested_at</code> timestamp, and quarantines malformed payloads into dedicated Dead-Letter Queue (DLQ) topics with diagnostic headers.
+</p>
+<p>
+  Downstream, <strong>Apache Spark 3.5.7 Structured Streaming</strong> executes four concurrent streaming queries across two bounded PySpark jobs (<code>clinic_job</code> and <code>pharmacy_job</code>) using 3-second micro-batch triggers, watermarked 2-way stream-stream inner joins, and 1-minute tumbling windows. To guarantee SLA breach detection even during silent periods with zero incoming Kafka traffic, a hybrid architecture pairs Spark's event-driven state upserts with 5-second PostgreSQL background alert sweepers coordinated via transaction-scoped advisory locks. All operational state, cleaned event logs, windowed KPIs, and deduplicated alerts are persisted idempotently across 8 tables in <strong>PostgreSQL 16</strong> and visualized on a 5-second auto-refreshing <strong>Streamlit</strong> executive operations dashboard.
+</p>
+
+<div class="kpi-row">
+  <div class="kpi-box">
+    <div class="kpi-val">6 Topics &middot; 3 Parts</div>
+    <div class="kpi-lbl">Kafka 3.9.1 KRaft</div>
+    <div class="kpi-sub">Raw, Clean, and DLQ tiers</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val">12 Processors</div>
+    <div class="kpi-lbl">NiFi 2.10.0 ETL</div>
+    <div class="kpi-sub">Validate, Normalize, Enrich, DLQ</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val">4 Stream Queries</div>
+    <div class="kpi-lbl">Spark 3.5.7 Streaming</div>
+    <div class="kpi-sub">3s trigger &middot; 1m windows &middot; 5s sweep</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val">9,457+ Events</div>
+    <div class="kpi-lbl">Verified Live Surge</div>
+    <div class="kpi-sub">611 SLA alerts auto-resolved</div>
+  </div>
+</div>
+
+<p>
+  Under live <code>busy</code>-mode stress testing (<code>--mode busy --speed 2.0 --bad-event-rate 0.10</code>), the pipeline sustained end-to-end ingestion latency of ~75–105 ms through NiFi, persisted 9,457 clean events (7,345 clinic and 2,112 pharmacy) with zero schema corruption, quarantined all injected invalid records into Kafka DLQ topics, enforced bounded queues across 5 departments and 3 pharmacy counters, reconciled per-counter 1-minute metrics exactly against overall rollups (<code>42 + 43 + 42 = 127</code> dispensed prescriptions), and triggered and auto-resolved 611 SLA alerts cleanly.
+</p>
+
+<!-- SECTION 2 -->
+<h2><span class="sec-num">2</span>Problem Statement &amp; Motivation</h2>
+<p>
+  Modern outpatient hospitals face acute visibility gaps across two interdependent service stages: (1) clinical triage, waiting rooms, and physician consultation bays across multiple specialties, and (2) post-consultation pharmacy fulfillment counters. Because ~80–85% of completed consultations issue prescriptions, a throughput stall in Cardiology or General Medicine immediately creates burst arrivals at pharmacy pickup counters, while an unplanned consultation room outage (<code>OUT_OF_SERVICE</code>) rapidly drives department queues above safe wait thresholds.
+</p>
+
+<h3>2.1 Why Batch Reporting Fails for Operational SLA Enforcement</h3>
+<ul>
+  <li><strong>Latency Blindness:</strong> Hourly or nightly ETL jobs calculate wait times only after patients have already entered consultation or departed, offering retrospective statistics rather than actionable escalation triggers.</li>
+  <li><strong>Silent-Queue Blind Spot:</strong> Even naive event-driven streaming engines fail to detect a patient who checked in 15 seconds ago and has generated no subsequent event; if no new events arrive on a partition, purely Kafka-triggered micro-batches never fire to escalate that "still-waiting" SLA breach.</li>
+  <li><strong>Heterogeneous &amp; Dirty Telemetry:</strong> Real clinical kiosks, EHR terminals, and pharmacy scanners emit inconsistent casing, local timezone offsets, stray whitespace, truncated JSON, and cross-domain misrouted payloads. Allowing unvalidated data directly into analytics breaks downstream aggregations and corrupts live queue counts.</li>
+  <li><strong>Out-of-Order &amp; Replay Fragility:</strong> Network retries and distributed partitions can deliver events out of sequence or duplicate messages during recovery; naive <code>INSERT</code> or blind overwrite logic resurrects completed visits or regresses room status.</li>
+</ul>
+
+<h3>2.2 Concrete System Objectives</h3>
+<ol>
+  <li><strong>Decoupled Event Backbone:</strong> Provide durable, entity-keyed, multi-partition event transport for both clinical and pharmacy streams with strict per-entity ordering.</li>
+  <li><strong>Zero-Corruption Data Quality Gate:</strong> Validate, normalize, and timestamp-enrich every event in real time via Apache NiFi while quarantining malformed records to Kafka DLQ topics without halting live traffic.</li>
+  <li><strong>Native Windowed Analytics &amp; Live State Materialization:</strong> Compute 1-minute tumbling-window KPIs (average wait, consultation duration, pharmacy turnaround, throughput) in Spark Structured Streaming alongside monotonic live entity state in PostgreSQL 16.</li>
+  <li><strong>Continuous Hybrid SLA Alerting:</strong> Detect, escalate (<code>WARNING</code> / <code>CRITICAL</code>), deduplicate, and auto-resolve patient wait, department queue, prescription delay, and pharmacy counter overload breaches regardless of incoming event cadence.</li>
+  <li><strong>Actionable Command-Center UI &amp; Reproducible Operations:</strong> Expose real-time floor status, SLA escalations, and historical trends in a 5-second auto-refresh dashboard backed by one-command synchronized startup and reset automation.</li>
+</ol>
+
+<!-- SECTION 3 -->
+<h2><span class="sec-num">3</span>End-to-End System Architecture</h2>
+<p>
+  The platform follows a five-stage streaming medallion topology—<strong>Generate &rarr; Transport (Raw) &rarr; Cleanse/Quarantine (ETL) &rarr; Stream Process &amp; Sweep &rarr; Serve</strong>—running entirely inside Docker Compose containers plus host-executed Python simulator and Streamlit UI processes. Strict separation between raw, clean, and dead-letter Kafka topics guarantees that Spark Structured Streaming only ever consumes schema-compliant, canonically formatted UTC JSON payloads.
+</p>
+
+<!-- INLINE SVG DIAGRAM 1: END-TO-END ARCHITECTURE -->
+<div class="svg-card">
+  <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-End Streaming Architecture Diagram">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+
+    <!-- Background container zone -->
+    <rect x="135" y="10" width="585" height="288" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,4" stroke-width="1.2"/>
+    <text x="148" y="26" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#64748b">DOCKER COMPOSE NETWORK (clinic-queue)</text>
+
+    <!-- Stage 1: Python Simulator -->
+    <rect x="8" y="54" width="110" height="128" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <rect x="8" y="54" width="110" height="22" rx="6" fill="#2563eb"/>
+    <text x="63" y="68.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.2" font-weight="700" fill="#ffffff">Python Simulator</text>
+    <text x="63" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.2" font-weight="600" fill="#1e293b">simulator.py</text>
+    <text x="63" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.6" fill="#475569">5 Depts &middot; 10 Rooms</text>
+    <text x="63" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.6" fill="#475569">4 Kiosks &middot; 3 Counters</text>
+    <line x1="18" y1="128" x2="108" y2="128" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="63" y="141" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.6" font-weight="600" fill="#b45309">fault_injector.py</text>
+    <text x="63" y="153" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.3" fill="#64748b">50% Normalizable</text>
+    <text x="63" y="165" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.3" fill="#dc2626">50% Invalid (OOB)</text>
+    <text x="63" y="177" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">Host :29092</text>
+
+    <!-- Stage 2: Kafka Raw -->
+    <rect x="148" y="54" width="112" height="128" rx="6" fill="#ffffff" stroke="#0f4c81" stroke-width="1.5"/>
+    <rect x="148" y="54" width="112" height="22" rx="6" fill="#0f4c81"/>
+    <text x="204" y="68.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#ffffff">Kafka Raw (KRaft)</text>
+    <text x="204" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.6" fill="#475569">Apache Kafka 3.9.1</text>
+    <rect x="155" y="99" width="98" height="28" rx="3.5" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="204" y="111" text-anchor="middle" font-family="Consolas, monospace" font-size="7.3" font-weight="700" fill="#0369a1">clinic-events-raw</text>
+    <text x="204" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#475569">3 parts &middot; visit/room key</text>
+    <rect x="155" y="135" width="98" height="28" rx="3.5" fill="#dcfce7" stroke="#86efac"/>
+    <text x="204" y="147" text-anchor="middle" font-family="Consolas, monospace" font-size="7.1" font-weight="700" fill="#15803d">pharmacy-events-raw</text>
+    <text x="204" y="158" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#475569">3 parts &middot; rx_id key</text>
+    <text x="204" y="176" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">Internal kafka:9092</text>
+
+    <!-- Stage 3: Apache NiFi 2.10.0 -->
+    <rect x="284" y="46" width="132" height="146" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+    <rect x="284" y="46" width="132" height="22" rx="6" fill="#0d9488"/>
+    <text x="350" y="60.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#ffffff">Apache NiFi 2.10.0</text>
+    <text x="350" y="81" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.7" font-weight="700" fill="#0f172a">Clinic-Pharmacy-ETL</text>
+    <rect x="293" y="88" width="114" height="20" rx="3" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="350" y="101" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#115e59">1. ConsumeKafka (x2)</text>
+    <rect x="293" y="112" width="114" height="22" rx="3" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="350" y="125.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#115e59">2. ExecuteGroovyScript (x2)</text>
+    <rect x="293" y="138" width="114" height="20" rx="3" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="350" y="151" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#115e59">3. JoltTransformJSON (x2)</text>
+    <rect x="293" y="162" width="114" height="20" rx="3" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="350" y="175" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#115e59">4. PublishKafka Clean/DLQ</text>
+
+    <!-- DLQ Box under NiFi -->
+    <rect x="284" y="220" width="132" height="66" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+    <rect x="284" y="220" width="132" height="19" rx="6" fill="#dc2626"/>
+    <text x="350" y="232.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.4" font-weight="700" fill="#ffffff">Kafka DLQ &amp; Audit</text>
+    <text x="350" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="7.3" font-weight="700" fill="#991b1b">clinic-events-dlq</text>
+    <text x="350" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="7.2" font-weight="700" fill="#991b1b">pharmacy-events-dlq</text>
+    <text x="350" y="278" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#7f1d1d">+ validation.reason &amp; LogAttribute</text>
+
+    <!-- Stage 4: Kafka Clean -->
+    <rect x="438" y="54" width="114" height="128" rx="6" fill="#ffffff" stroke="#0f4c81" stroke-width="1.5"/>
+    <rect x="438" y="54" width="114" height="22" rx="6" fill="#0f4c81"/>
+    <text x="495" y="68.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#ffffff">Kafka Clean Topics</text>
+    <text x="495" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#475569">Canonical UTC JSON</text>
+    <rect x="445" y="99" width="100" height="28" rx="3.5" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="495" y="111" text-anchor="middle" font-family="Consolas, monospace" font-size="7.1" font-weight="700" fill="#0369a1">clinic-events-clean</text>
+    <text x="495" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#475569">+ ingested_at UTC ms</text>
+    <rect x="445" y="135" width="100" height="28" rx="3.5" fill="#dcfce7" stroke="#86efac"/>
+    <text x="495" y="147" text-anchor="middle" font-family="Consolas, monospace" font-size="6.9" font-weight="700" fill="#15803d">pharmacy-events-clean</text>
+    <text x="495" y="158" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#475569">Key preserved (3 parts)</text>
+    <text x="495" y="176" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">acks=all &middot; RF=1</text>
+
+    <!-- Stage 5: Apache Spark 3.5.7 -->
+    <rect x="574" y="42" width="134" height="156" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+    <rect x="574" y="42" width="134" height="22" rx="6" fill="#d97706"/>
+    <text x="641" y="56.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#ffffff">Spark 3.5.7 Streaming</text>
+    <rect x="582" y="71" width="118" height="36" rx="3.5" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="641" y="83" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.8" font-weight="700" fill="#92400e">clinic_job (:4040)</text>
+    <text x="641" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#78350f">Events/State + 1m Metrics</text>
+    <text x="641" y="103" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.9" fill="#78350f">Lock 17001 &middot; 5s Sweeper</text>
+    <rect x="582" y="113" width="118" height="36" rx="3.5" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="641" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.8" font-weight="700" fill="#92400e">pharmacy_job (:4041)</text>
+    <text x="641" y="136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#78350f">Events/State + 1m Metrics</text>
+    <text x="641" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.9" fill="#78350f">Lock 17002 &middot; 5s Sweeper</text>
+    <text x="641" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.3" font-weight="600" fill="#334155">3s Trigger &middot; 5s Watermark</text>
+    <text x="641" y="176" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">60s Join Bound &middot; Checkpoints</text>
+    <text x="641" y="189" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">local[2] &middot; 512m driver each</text>
+
+    <!-- Stage 6: PostgreSQL 16 (Bottom right inside Docker) -->
+    <rect x="574" y="218" width="134" height="68" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <rect x="574" y="218" width="134" height="20" rx="6" fill="#1d4ed8"/>
+    <text x="641" y="231.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.8" font-weight="700" fill="#ffffff">PostgreSQL 16</text>
+    <text x="641" y="250" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="700" fill="#1e3a8a">DB: clinic_queue (8 Tables)</text>
+    <text x="641" y="262" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#334155">Events &middot; Live Queues &middot; Rooms</text>
+    <text x="641" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#334155">1m Metrics &middot; SLA Alerts</text>
+
+    <!-- Stage 7: Streamlit Dashboard (Host) -->
+    <rect x="742" y="158" width="128" height="128" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <rect x="742" y="158" width="128" height="22" rx="6" fill="#15803d"/>
+    <text x="806" y="172.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.8" font-weight="700" fill="#ffffff">Streamlit Dashboard</text>
+    <text x="806" y="194" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.8" font-weight="700" fill="#14532d">localhost:8501</text>
+    <text x="806" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#334155">5s Auto-Refresh Fragment</text>
+    <text x="806" y="221" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#334155">5 KPI Cards &middot; SLA Banner</text>
+    <text x="806" y="234" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#334155">10-Room Board &middot; 5 Tabs</text>
+    <text x="806" y="247" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.4" fill="#334155">Plotly Charts &amp; Filters</text>
+    <line x1="752" y1="257" x2="860" y2="257" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="806" y="270" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#166534">Read-Only UTC SQL</text>
+    <text x="806" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#64748b">Port 5432 / 5433 fallback</text>
+
+    <!-- Arrows -->
+    <!-- Simulator -> Kafka Raw -->
+    <line x1="118" y1="118" x2="146" y2="118" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <!-- Kafka Raw -> NiFi -->
+    <line x1="260" y1="118" x2="282" y2="118" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <!-- NiFi -> Kafka Clean -->
+    <line x1="416" y1="118" x2="436" y2="118" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+    <!-- NiFi -> DLQ -->
+    <line x1="350" y1="192" x2="350" y2="218" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr-red)"/>
+    <text x="356" y="209" font-family="Segoe UI, sans-serif" font-size="7.2" font-weight="700" fill="#dc2626">REL_FAILURE</text>
+    <!-- Kafka Clean -> Spark -->
+    <line x1="552" y1="118" x2="572" y2="118" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <!-- Spark -> PostgreSQL -->
+    <line x1="641" y1="198" x2="641" y2="216" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="647" y="211" font-family="Segoe UI, sans-serif" font-size="7" font-weight="600" fill="#334155">UPSERT + Sweep</text>
+    <!-- PostgreSQL -> Dashboard -->
+    <line x1="708" y1="252" x2="740" y2="252" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="724" y="245" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" font-weight="600" fill="#334155">SQL</text>
+  </svg>
+  <div class="diagram-caption">
+    <strong>Diagram 1 &mdash; End-to-End Streaming Architecture:</strong> Decoupled raw, clean, and dead-letter Kafka topics isolate NiFi schema cleansing from Spark Structured Streaming analytics, while PostgreSQL 16 serves as the idempotent transactional store backing both 5-second SLA sweepers and the live Streamlit operations dashboard.
+  </div>
+</div>
+
+<h3>3.1 Technology Stack &amp; Architectural Justification</h3>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 17%;">Component</th>
+      <th style="width: 17%;">Technology &amp; Version</th>
+      <th style="width: 24%;">Role in Pipeline</th>
+      <th style="width: 42%;">Engineering Justification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Orchestration</strong></td>
+      <td>Docker Compose</td>
+      <td>Multi-service runtime, healthchecks, named volumes, memory caps</td>
+      <td>Guarantees reproducible startup order (<code>kafka</code> &rarr; <code>kafka-init</code> &rarr; <code>nifi</code> / <code>spark</code>), isolated bridge networking, and strict RAM ceilings suitable for local WSL2 hosts.</td>
+    </tr>
+    <tr>
+      <td><strong>Event Broker</strong></td>
+      <td>Apache Kafka <code>3.9.1</code> (KRaft)</td>
+      <td>Durable pub-sub transport for raw, clean, and DLQ event streams</td>
+      <td>Eliminates ZooKeeper operational overhead via combined broker/controller KRaft mode while delivering partitioned, entity-keyed ordering and replayable offsets.</td>
+    </tr>
+    <tr>
+      <td><strong>ETL &amp; Quality Gate</strong></td>
+      <td>Apache NiFi <code>2.10.0</code></td>
+      <td>Schema validation, normalization, UTC enrichment, Kafka DLQ routing</td>
+      <td>Provides FlowFile-level provenance, visual DAG monitoring, REST-automated deployment (<code>deploy_flow.py</code>), and clean failure routing without crashing downstream Spark consumers.</td>
+    </tr>
+    <tr>
+      <td><strong>Stream Engine</strong></td>
+      <td>Apache Spark <code>3.5.7</code> (PySpark)</td>
+      <td>Event persistence, live queue state, 1m tumbling KPIs, SLA sweeps</td>
+      <td>Mature Structured Streaming API supporting watermarked stream-stream joins, stateful tumbling windows, checkpointed recovery, and transactional <code>foreachBatch</code> PostgreSQL upserts.</td>
+    </tr>
+    <tr>
+      <td><strong>Operational Store</strong></td>
+      <td>PostgreSQL <code>16</code></td>
+      <td>8-table serving layer (logs, live queues, rooms, KPIs, alerts)</td>
+      <td>Native <code>ON CONFLICT</code> idempotent upserts, partial indexes for millisecond <code>WAITING</code> scans, <code>JSONB</code> payload retention, and transaction-scoped advisory locks for lock-safe SLA sweeps.</td>
+    </tr>
+    <tr>
+      <td><strong>Operations UI</strong></td>
+      <td>Streamlit <code>&ge;1.37</code> &amp; Plotly <code>&ge;5.22</code></td>
+      <td>Live hospital command-center dashboard (<code>:8501</code>)</td>
+      <td>Native <code>st.fragment(run_every=5s)</code> updates only live views without full-page flicker; direct read-only UTC PostgreSQL queries render responsive Plotly charts and room boards.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 4 -->
+<h2><span class="sec-num">4</span>Infrastructure &amp; Event Backbone (Docker &amp; Apache Kafka KRaft)</h2>
+<p>
+  All infrastructure services are defined in <code>infra/docker-compose.yml</code> under the <code>clinic-queue</code> Compose project. To prevent out-of-memory kills on standard developer laptops running Docker Desktop/WSL2, every service enforces explicit JVM heap bounds and container <code>mem_limit</code> ceilings, totaling 4,992 MiB of steady-state allocation across four persistent daemons plus one ephemeral bootstrapper.
+</p>
+
+<h3>4.1 Container Topology, Resource Caps &amp; Port-Conflict Resilience</h3>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 13%;">Service</th>
+      <th style="width: 24%;">Container Image</th>
+      <th style="width: 14%;">Host Port(s)</th>
+      <th style="width: 17%;">Memory / Heap</th>
+      <th style="width: 32%;">Healthcheck &amp; Startup Dependencies</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>kafka</code></td>
+      <td><code>apache/kafka:3.9.1</code></td>
+      <td><code>29092:29092</code></td>
+      <td><code>768m</code> (Heap <code>256m&ndash;384m</code>)</td>
+      <td><code>kafka-topics.sh --list</code> (10s interval, 10s timeout, 10 retries); persistent <code>kafka-data</code> volume.</td>
+    </tr>
+    <tr>
+      <td><code>kafka-init</code></td>
+      <td><code>apache/kafka:3.9.1</code></td>
+      <td><em>Internal only</em></td>
+      <td><code>256m</code> (ephemeral)</td>
+      <td>Depends on <code>kafka</code> (<code>service_healthy</code>); creates all 6 topics idempotently and exits with status 0.</td>
+    </tr>
+    <tr>
+      <td><code>postgres</code></td>
+      <td><code>postgres:16</code></td>
+      <td><code>${PG_HOST_PORT:-5432}:5432</code></td>
+      <td><code>384m</code></td>
+      <td><code>pg_isready -U admin -d clinic_queue</code> (10s interval, 5s timeout); auto-runs <code>database/init/01_schema.sql</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nifi</code></td>
+      <td><code>apache/nifi:2.10.0</code></td>
+      <td><code>8443:8443</code></td>
+      <td><code>1792m</code> (Heap <code>512m&ndash;1024m</code>)</td>
+      <td>Depends on <code>kafka-init</code> (<code>service_completed_successfully</code>); 6 named repository volumes + flow mount.</td>
+    </tr>
+    <tr>
+      <td><code>spark</code></td>
+      <td><code>clinic-queue-spark:3.5.7</code> (custom build)</td>
+      <td><code>4040:4040</code><br><code>4041:4041</code></td>
+      <td><code>2048m</code> (2 &times; <code>512m</code> driver)</td>
+      <td>Depends on <code>kafka-init</code> + <code>postgres</code> healthy; pre-bakes Kafka/JDBC JARs and <code>psycopg2-binary==2.9.10</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Host Port-Conflict Fallback (<code>5432</code>/<code>5433</code>):</strong> Because developer workstations frequently run a local PostgreSQL service on port <code>5432</code>, <code>infra/docker-compose.yml</code> parameterizes host binding via <code>${PG_HOST_PORT:-5432}:5432</code>. On startup, <code>demo.ps1 start</code> inspects active TCP listeners on <code>5432</code> and automatically switches to <code>PG_HOST_PORT=5433</code> if occupied. Correspondingly, <code>dashboard/db.py</code> implements <code>_candidate_ports()</code> to probe <code>[5432, 5433]</code> transparently whenever <code>PGPORT</code> is unset, caching the active port for subsequent queries.
+</p>
+
+<p>
+  <strong>Pre-Baked Spark Image:</strong> Built from <code>apache/spark:3.5.7-scala2.12-java17-python3-ubuntu</code> via <code>infra/spark/Dockerfile</code>, the Spark container pre-downloads <code>spark-sql-kafka-0-10_2.12-3.5.7.jar</code>, <code>spark-token-provider-kafka-0-10_2.12-3.5.7.jar</code>, <code>kafka-clients-3.4.1.jar</code>, <code>commons-pool2-2.11.1.jar</code>, and <code>postgresql-42.7.4.jar</code> directly into <code>/opt/spark/jars/</code>. Eliminating runtime <code>--packages</code> downloads prevents Ivy cache lockfile collisions when both streaming jobs launch concurrently.
+</p>
+
+<h3>4.2 Kafka KRaft Configuration &amp; Topic Partitioning Design</h3>
+<p>
+  Kafka runs in single-node <strong>KRaft</strong> combined mode (<code>KAFKA_NODE_ID=1</code>, <code>KAFKA_PROCESS_ROLES=broker,controller</code>, <code>KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093</code>), removing ZooKeeper entirely. Dual advertised listeners separate container-to-container traffic (<code>INTERNAL://kafka:9092</code> used by NiFi and Spark) from host-side producers and CLI inspection (<code>EXTERNAL://localhost:29092</code>). Replication factors and min-ISR settings are set to <code>1</code> for single-broker local execution, with <code>KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0</code> for instant consumer group stabilization.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Kafka Topic</th>
+      <th style="width: 11%;">Domain</th>
+      <th style="width: 11%;">Stage</th>
+      <th style="width: 12%;">Partitions / RF</th>
+      <th style="width: 20%;">Partition Key Design</th>
+      <th style="width: 22%;">Producer &rarr; Consumer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>clinic-events-raw</code></td>
+      <td>Clinic</td>
+      <td>Raw</td>
+      <td>3 / 1</td>
+      <td><code>visit_id</code> (visits)<br><code>room_id</code> (room status)</td>
+      <td>Simulator &rarr; NiFi (<code>nifi-clinic-etl</code>)</td>
+    </tr>
+    <tr>
+      <td><code>clinic-events-clean</code></td>
+      <td>Clinic</td>
+      <td>Clean</td>
+      <td>3 / 1</td>
+      <td>Preserved <code>${kafka.key}</code></td>
+      <td>NiFi &rarr; Spark <code>clinic_job</code></td>
+    </tr>
+    <tr>
+      <td><code>clinic-events-dlq</code></td>
+      <td>Clinic</td>
+      <td>Dead-Letter</td>
+      <td>3 / 1</td>
+      <td>Preserved raw/synthetic key</td>
+      <td>NiFi &rarr; Audit / Quarantine</td>
+    </tr>
+    <tr>
+      <td><code>pharmacy-events-raw</code></td>
+      <td>Pharmacy</td>
+      <td>Raw</td>
+      <td>3 / 1</td>
+      <td><code>prescription_id</code></td>
+      <td>Simulator &rarr; NiFi (<code>nifi-pharmacy-etl</code>)</td>
+    </tr>
+    <tr>
+      <td><code>pharmacy-events-clean</code></td>
+      <td>Pharmacy</td>
+      <td>Clean</td>
+      <td>3 / 1</td>
+      <td>Preserved <code>${kafka.key}</code></td>
+      <td>NiFi &rarr; Spark <code>pharmacy_job</code></td>
+    </tr>
+    <tr>
+      <td><code>pharmacy-events-dlq</code></td>
+      <td>Pharmacy</td>
+      <td>Dead-Letter</td>
+      <td>3 / 1</td>
+      <td>Preserved raw/synthetic key</td>
+      <td>NiFi &rarr; Audit / Quarantine</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Entity-Key Partitioning Invariant:</strong> Keying clinic visit events by <code>visit_id</code>, room telemetry by <code>room_id</code>, and pharmacy events by <code>prescription_id</code> guarantees that every state transition for a given entity lands on the same Kafka partition in strict causal order. NiFi preserves the exact UTF-8 <code>kafka.key</code> across validation and enrichment (falling back to the entity ID only if absent), and Spark configures <code>spark.sql.shuffle.partitions=3</code> to align 1:1 with Kafka's 3-partition topology.
+</p>
+
+<!-- SECTION 5 -->
+<h2><span class="sec-num">5</span>Event Simulation, Queue Modeling &amp; Fault Injection</h2>
+<p>
+  The event generator (<code>generator/simulator.py</code>, <code>models.py</code>, <code>fault_injector.py</code>, <code>publisher.py</code>) implements a stateful discrete-event simulator powered by Python's <code>heapq</code> priority queue and <code>kafka-python-ng==2.2.3</code> (<code>acks="all"</code>, <code>retries=3</code>, <code>linger_ms=10</code>). It models <strong>5 clinical departments</strong> (<em>General Medicine, Cardiology, Pediatrics, Orthopedics, Dermatology</em>), <strong>10 consultation rooms</strong> (<code>ROOM-101</code> through <code>ROOM-502</code>, two rooms and two doctors <code>DOC-01</code>&ndash;<code>DOC-10</code> per department), <strong>4 check-in kiosks</strong> (<code>KIOSK-01</code>&ndash;<code>KIOSK-04</code>), and <strong>3 pharmacy counters</strong> (<code>PHARM-C1</code>&ndash;<code>PHARM-C3</code> staffed by <code>PH-01</code>&ndash;<code>PH-03</code>).
+</p>
+
+<!-- INLINE SVG DIAGRAM 2: ENTITY LIFECYCLES -->
+<div class="svg-card">
+  <svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clinic Visit, Room Status, and Pharmacy Prescription Lifecycle State Machines">
+    <defs>
+      <marker id="st-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155"/>
+      </marker>
+      <marker id="st-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+      </marker>
+      <marker id="st-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+
+    <!-- Swimlane 1: Patient Visit -->
+    <rect x="8" y="8" width="864" height="66" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="20" y="25" font-family="Segoe UI, sans-serif" font-size="8.6" font-weight="700" fill="#0f4c81">1. PATIENT VISIT LIFECYCLE (active_clinic_queue &middot; key = visit_id)</text>
+
+    <rect x="30" y="34" width="116" height="30" rx="15" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="88" y="52.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#92400e">WAITING</text>
+
+    <line x1="146" y1="49" x2="294" y2="49" stroke="#334155" stroke-width="1.5" marker-end="url(#st-arr)"/>
+    <text x="220" y="43" text-anchor="middle" font-family="Consolas, monospace" font-size="7.6" font-weight="700" fill="#0f172a">CONSULT_START</text>
+    <text x="220" y="61" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#475569">Priority FIFO: CRITICAL &gt; URGENT &gt; NORMAL</text>
+
+    <rect x="297" y="34" width="126" height="30" rx="15" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="360" y="52.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#1e40af">IN_CONSULT</text>
+
+    <line x1="423" y1="49" x2="574" y2="49" stroke="#334155" stroke-width="1.5" marker-end="url(#st-arr)"/>
+    <text x="498" y="43" text-anchor="middle" font-family="Consolas, monospace" font-size="7.6" font-weight="700" fill="#0f172a">CONSULT_END</text>
+    <text x="498" y="61" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#475569">outcome &middot; prescription_issued</text>
+
+    <rect x="577" y="34" width="126" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="640" y="52.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#166534">COMPLETED</text>
+
+    <text x="790" y="46" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.6" font-weight="600" fill="#475569">Entry Event: CHECK_IN</text>
+    <text x="790" y="58" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#64748b">Monotonic rank: 1 &rarr; 2 &rarr; 3</text>
+
+    <!-- Swimlane 2: Consultation Room -->
+    <rect x="8" y="84" width="864" height="82" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="20" y="100" font-family="Segoe UI, sans-serif" font-size="8.6" font-weight="700" fill="#0f4c81">2. CONSULTATION ROOM STATE MACHINE (room_status &middot; key = room_id &middot; Periodic Heartbeat)</text>
+
+    <rect x="30" y="110" width="116" height="28" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="88" y="127.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.4" font-weight="700" fill="#166534">AVAILABLE</text>
+
+    <line x1="146" y1="124" x2="262" y2="124" stroke="#334155" stroke-width="1.5" marker-end="url(#st-arr)"/>
+    <text x="204" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.2" fill="#334155">Patient Called</text>
+
+    <rect x="265" y="110" width="116" height="28" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="323" y="127.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.4" font-weight="700" fill="#1e40af">OCCUPIED</text>
+
+    <line x1="381" y1="124" x2="494" y2="124" stroke="#334155" stroke-width="1.5" marker-end="url(#st-arr)"/>
+    <text x="437" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.2" fill="#334155">Consult Ends</text>
+
+    <rect x="497" y="110" width="116" height="28" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="555" y="127.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.4" font-weight="700" fill="#92400e">CLEANING</text>
+
+    <line x1="613" y1="124" x2="720" y2="124" stroke="#334155" stroke-width="1.5" marker-end="url(#st-arr)"/>
+    <text x="666" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#334155">Break Prob (4%/8%)</text>
+
+    <rect x="723" y="110" width="132" height="28" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+    <text x="789" y="127.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.3" font-weight="700" fill="#991b1b">OUT_OF_SERVICE</text>
+
+    <!-- Return arcs for Room Status -->
+    <path d="M 555 138 L 555 152 L 323 152 L 323 140" fill="none" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#st-blue)"/>
+    <text x="439" y="148.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.9" font-weight="600" fill="#0369a1">Direct dispatch if queue non-empty (no AVAILABLE flicker)</text>
+
+    <path d="M 789 138 L 789 161 L 88 161 L 88 140" fill="none" stroke="#64748b" stroke-width="1.1" marker-end="url(#st-arr)"/>
+    <text x="204" y="157.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.8" fill="#475569">Idle turnover / break ends &rarr; AVAILABLE</text>
+
+    <!-- Swimlane 3: Pharmacy Prescription -->
+    <rect x="8" y="174" width="864" height="65" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="20" y="190" font-family="Segoe UI, sans-serif" font-size="8.6" font-weight="700" fill="#115e59">3. PHARMACY PRESCRIPTION LIFECYCLE (active_pharmacy_queue &middot; key = prescription_id)</text>
+
+    <rect x="30" y="199" width="116" height="29" rx="14.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="88" y="217" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#92400e">WAITING</text>
+
+    <line x1="146" y1="213.5" x2="294" y2="213.5" stroke="#0d9488" stroke-width="1.5" marker-end="url(#st-teal)"/>
+    <text x="220" y="207.5" text-anchor="middle" font-family="Consolas, monospace" font-size="7.6" font-weight="700" fill="#115e59">DISPENSE_START</text>
+    <text x="220" y="225.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#475569">Least-loaded counter &middot; Priority FIFO</text>
+
+    <rect x="297" y="199" width="126" height="29" rx="14.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="360" y="217" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#115e59">DISPENSING</text>
+
+    <line x1="423" y1="213.5" x2="574" y2="213.5" stroke="#0d9488" stroke-width="1.5" marker-end="url(#st-teal)"/>
+    <text x="498" y="207.5" text-anchor="middle" font-family="Consolas, monospace" font-size="7.6" font-weight="700" fill="#115e59">DISPENSED</text>
+    <text x="498" y="225.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.1" fill="#475569">base + item_count (1&ndash;5) &times; per_item</text>
+
+    <rect x="577" y="199" width="126" height="29" rx="14.5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="640" y="217" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="700" fill="#166534">DISPENSED</text>
+
+    <text x="790" y="209" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="600" fill="#115e59">Entry: RX_RECEIVED</text>
+    <text x="790" y="221" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" fill="#475569">Triggered by CONSULT_END</text>
+    <text x="790" y="231" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.9" fill="#64748b">(80% normal / 85% busy)</text>
+  </svg>
+  <div class="diagram-caption">
+    <strong>Diagram 2 &mdash; Operational Entity State Machines:</strong> Patient visits, consultation rooms, and pharmacy prescriptions advance through strictly ordered, causally monotonic lifecycles. Direct turnover dispatch from <code>CLEANING</code> or <code>OUT_OF_SERVICE</code> to <code>OCCUPIED</code> eliminates spurious <code>AVAILABLE</code> flicker when queues are waiting.
+  </div>
+</div>
+
+<h3>5.1 Simulation Profiles (<code>normal</code> vs. <code>busy</code>) &amp; Queue Stability</h3>
+<p>
+  <code>generator/models.py</code> defines two frozen <code>ModeProfile</code> configurations calibrated against the downstream SLA thresholds. All timing intervals scale inversely by <code>--speed</code>, and inter-arrival times follow an exponential process (<code>rng.expovariate</code>). In <code>busy</code> mode, room <code>ROOM-202</code> (Cardiology) initializes as <code>OUT_OF_SERVICE</code> to induce realistic early queue pressure, while explicit backpressure caps prevent unbounded queue runaway during sustained demos.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;"><code>ModeProfile</code> Parameter</th>
+      <th style="width: 33%;"><code>normal</code> (Healthy Baseline)</th>
+      <th style="width: 33%;"><code>busy</code> (Peak Surge &amp; SLA Demo)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mean_arrival_interval_s</code></td>
+      <td><code>0.80 s</code> (~1.25 patients/s at 1&times;)</td>
+      <td><code>0.45 s</code> (~2.22 patients/s at 1&times;; 4.44/s at 2&times;)</td>
+    </tr>
+    <tr>
+      <td><code>department_weights</code></td>
+      <td>GM <code>0.28</code>, Card <code>0.20</code>, Ped <code>0.20</code>, Orth <code>0.17</code>, Derm <code>0.15</code></td>
+      <td>GM <code>0.30</code>, Card <code>0.28</code>, Ped <code>0.18</code>, Orth <code>0.14</code>, Derm <code>0.10</code></td>
+    </tr>
+    <tr>
+      <td><code>priority_weights</code> (NORMAL / URGENT / CRITICAL)</td>
+      <td><code>(0.80, 0.16, 0.04)</code></td>
+      <td><code>(0.70, 0.22, 0.08)</code></td>
+    </tr>
+    <tr>
+      <td><code>consult_duration_range_s</code> / <code>cleaning_duration_range_s</code></td>
+      <td><code>(2.0, 3.8) s</code> / <code>(0.6, 1.2) s</code></td>
+      <td><code>(2.2, 4.6) s</code> / <code>(0.8, 1.6) s</code></td>
+    </tr>
+    <tr>
+      <td><code>room_break_probability</code> / <code>room_break_duration_range_s</code></td>
+      <td><code>0.04</code> / <code>(5.0, 9.0) s</code></td>
+      <td><code>0.08</code> / <code>(7.0, 12.0) s</code></td>
+    </tr>
+    <tr>
+      <td><code>start_one_room_out_of_service</code></td>
+      <td><code>False</code></td>
+      <td><code>True</code> (<code>ROOM-202</code> starts <code>OUT_OF_SERVICE</code>)</td>
+    </tr>
+    <tr>
+      <td><code>prescription_probability</code> / <code>walk_to_pharmacy_range_s</code></td>
+      <td><code>0.80</code> / <code>(0.25, 0.60) s</code></td>
+      <td><code>0.85</code> / <code>(0.25, 0.55) s</code></td>
+    </tr>
+    <tr>
+      <td><code>dispense_base_range_s</code> + <code>dispense_per_item_s</code></td>
+      <td><code>(1.2, 2.2) s</code> + <code>0.20 s/item</code> (1&ndash;5 items)</td>
+      <td><code>(1.5, 2.4) s</code> + <code>0.22 s/item</code> (1&ndash;5 items)</td>
+    </tr>
+    <tr>
+      <td><code>heartbeat_interval_s</code></td>
+      <td><code>5.0 s</code></td>
+      <td><code>4.0 s</code></td>
+    </tr>
+    <tr>
+      <td>Backpressure Caps (<code>max_waiting_per_dept</code> / <code>max_pharmacy_waiting_per_counter</code>)</td>
+      <td><code>0</code> / <code>0</code> (uncapped; naturally balanced)</td>
+      <td><code>10</code> per dept / <code>5</code> per counter (overflow diverts externally)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Backpressure &amp; Graceful Shutdown:</strong> When a department reaches <code>max_waiting_per_dept = 10</code> in <code>busy</code> mode, incoming arrivals are shed rather than creating an infinite queue; similarly, if all three pharmacy counters reach <code>max_pharmacy_waiting_per_counter = 5</code>, <code>prescription_issued</code> flips to <code>False</code> (modeling external pharmacy referral) so active pharmacy queues stay bounded while still triggering SLA alerts. On exit (<code>SIGINT</code>, <code>SIGTERM</code>, or <code>--duration</code> expiry), <code>_close_in_flight_on_exit()</code> runs inside <code>finally:</code> to emit closing <code>CONSULT_END</code>, <code>ROOM_STATUS</code>, and <code>DISPENSED</code> events for all currently occupied rooms and active counters before flushing Kafka, ensuring zero stranded ghost rows in PostgreSQL.
+</p>
+
+<h3>5.2 Two-Tier Fault Injection Design</h3>
+<p>
+  To prove Apache NiFi's data quality layer under realistic load without destabilizing live operational state machines, <code>simulator.py</code> splits <code>--bad-event-rate</code> evenly (50% / 50%) across two complementary fault classes implemented in <code>generator/fault_injector.py</code>:
+</p>
+
+<div class="two-col">
+  <div class="mini-card">
+    <h4>Tier 1: Recoverable Mutations (<code>make_normalizable</code>)</h4>
+    <p style="margin-bottom:4px;">Applied <em>in-place</em> to real domain events while keeping Kafka partition keys intact so NiFi normalizes and forwards them to <code>*-clean</code>:</p>
+    <ul style="margin:0; padding-left:15px;">
+      <li><code>lowercase_event_type</code> (and lowercase priority/status)</li>
+      <li><code>extra_whitespace</code> (padded IDs / department names)</li>
+      <li><code>non_canonical_timestamp</code> (<code>+02:00</code> offset or <code>000+00:00</code> micros)</li>
+      <li><code>uppercase_uuid_and_enum_case</code> (uppercase UUID, TitleCase type)</li>
+      <li><code>omit_optional_defaults</code> (omits <code>priority</code>/<code>outcome</code>/<code>prescription_issued</code> only when equal to NiFi defaults)</li>
+    </ul>
+  </div>
+  <div class="mini-card">
+    <h4>Tier 2: Rejectable Faults (<code>make_invalid_event</code>)</h4>
+    <p style="margin-bottom:4px;">Emitted <em>out-of-band</em> with synthetic IDs so DLQ quarantine is thoroughly exercised without breaking real visits or prescriptions:</p>
+    <ul style="margin:0; padding-left:15px;">
+      <li><strong>Clinic (7 types):</strong> <code>malformed_json</code>, <code>missing_visit_id</code>, <code>invalid_timestamp</code>, <code>unknown_event_type</code>, <code>cross_domain_event</code> (Rx on clinic topic), <code>invalid_room_status</code> (<code>ON_BREAK</code>), <code>invalid_event_id</code>.</li>
+      <li><strong>Pharmacy (6 types):</strong> <code>malformed_json</code>, <code>missing_prescription_id</code>, <code>invalid_timestamp</code>, <code>invalid_item_count</code> (<code>0</code>, <code>-1</code>, <code>-3</code>), <code>unknown_event_type</code>, <code>cross_domain_event</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 6 -->
+<h2><span class="sec-num">6</span>Ingestion, Validation, Normalization &amp; DLQ (Apache NiFi 2.10)</h2>
+<p>
+  Rather than relying on fragile manual UI clicks, the entire Apache NiFi 2.10.0 ETL topology is deployed programmatically and idempotently by <code>nifi/deploy_flow.py</code> using only the Python standard library against NiFi's HTTPS REST API (<code>https://localhost:8443/nifi-api</code>). The script obtains a bearer token via <code>/nifi-api/access/token</code>, validates required NiFi 2.10.0 processor and controller service types, cleanly stops and deletes any prior <code>Clinic-Pharmacy-ETL</code> Process Group, creates the shared <code>Kafka3-Clinic-Pharmacy-Broker</code> Controller Service (<code>org.apache.nifi.kafka.service.Kafka3ConnectionService</code> pointing to <code>kafka:9092</code> with <code>isolation.level=read_committed</code> and <code>max.poll.records=10000</code>), constructs both parallel domain branches (12 processors total), enables services, verifies all processors reach <code>VALID</code> status, starts the Process Group, and exports the live Flow Definition JSON to <code>nifi/flow/clinic_pharmacy_etl.json</code>.
+</p>
+
+<h3>6.1 Complete Processor Inventory (<code>Clinic-Pharmacy-ETL</code> Process Group)</h3>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Processor Names (Clinic / Pharmacy)</th>
+      <th style="width: 20%;">NiFi 2.10.0 Type</th>
+      <th style="width: 28%;">Key Configuration</th>
+      <th style="width: 28%;">Function &amp; Routing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Consume Clinic Raw</code><br><code>Consume Pharmacy Raw</code></td>
+      <td><code>ConsumeKafka</code></td>
+      <td>Groups: <code>nifi-clinic-etl</code> / <code>nifi-pharmacy-etl</code>; <code>FLOW_FILE</code> strategy; <code>auto.offset.reset=earliest</code>; <code>Max Uncommitted Time=100 millis</code>; UTF-8 key</td>
+      <td>Reads raw JSON events from <code>clinic-events-raw</code> and <code>pharmacy-events-raw</code> while exposing each message's Kafka key as FlowFile attribute <code>kafka.key</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Validate &amp; Normalize Clinic</code><br><code>Validate &amp; Normalize Pharmacy</code></td>
+      <td><code>ExecuteGroovyScript</code></td>
+      <td>Domain-scoped Groovy script; <code>Failure Strategy=transfer to failure</code></td>
+      <td>Enforces strict JSON parsing, UUID regex + lowercase, domain allowlist + uppercase, strict ISO-8601 UTC ms normalization, string trimming, required fields, enum &amp; positive <code>item_count</code> checks, and optional defaults. Strips spoofed <code>ingested_at</code>. Routes valid &rarr; <code>success</code>, invalid &rarr; <code>failure</code> with <code>validation.reason</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Enrich Clinic (ingested_at)</code><br><code>Enrich Pharmacy (ingested_at)</code></td>
+      <td><code>JoltTransformJSON</code></td>
+      <td><code>jolt-transform-chain</code> (<code>modify-overwrite-beta</code>) with NiFi EL UTC formatter</td>
+      <td>Stamps authoritative canonical UTC millisecond <code>ingested_at</code> (<code>yyyy-MM-dd'T'HH:mm:ss.SSS'Z'</code>) onto every valid FlowFile; routes transform errors to DLQ.</td>
+    </tr>
+    <tr>
+      <td><code>Publish Clinic Clean</code><br><code>Publish Pharmacy Clean</code></td>
+      <td><code>PublishKafka</code></td>
+      <td><code>acks=all</code>; <code>Kafka Key=${kafka.key}</code>; <code>Publish Strategy=USE_VALUE</code>; auto-terminates <code>success</code></td>
+      <td>Publishes validated, normalized, and enriched JSON to <code>clinic-events-clean</code> and <code>pharmacy-events-clean</code> preserving entity partition keys.</td>
+    </tr>
+    <tr>
+      <td><code>Publish Clinic DLQ</code><br><code>Publish Pharmacy DLQ</code></td>
+      <td><code>PublishKafka</code></td>
+      <td><code>acks=all</code>; Header pattern: <code>event\.domain|validation\.(status|reason)|kafka\.(topic|partition|offset)</code></td>
+      <td>Quarantines rejected FlowFiles into <code>clinic-events-dlq</code> / <code>pharmacy-events-dlq</code> with full diagnostic reason and source Kafka coordinates attached as record headers.</td>
+    </tr>
+    <tr>
+      <td><code>Clinic Dead-Letter</code><br><code>Pharmacy Dead-Letter</code></td>
+      <td><code>LogAttribute</code></td>
+      <td><code>Log Level=warn</code>; <code>Log Payload=true</code>; <code>bulletinLevel=ERROR</code>; auto-terminates <code>success</code></td>
+      <td>Audit log sink after DLQ publish (and fallback for publish failures); logs <code>validation.reason</code> and raw payload cleanly without generating noisy UI error bulletins.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Strict Date &amp; Default Normalization Mechanics:</strong> Inside <code>ExecuteGroovyScript</code>, timestamps are parsed via Java's <code>DateTimeFormatter.ISO_OFFSET_DATE_TIME.withResolverStyle(ResolverStyle.STRICT)</code> and converted through <code>Instant</code> to canonical <code>yyyy-MM-dd'T'HH:mm:ss.SSS'Z'</code>, guaranteeing that offset timestamps (such as <code>+02:00</code>) never produce negative wait durations downstream. Optional fields omitted by upstream producers are safely defaulted (<code>priority &rarr; NORMAL</code>, <code>outcome &rarr; COMPLETED</code>, <code>prescription_issued &rarr; false</code>), while any non-positive or fractional <code>item_count</code> is rejected to DLQ.
+</p>
+
+<!-- SECTION 7 -->
+<h2><span class="sec-num">7</span>Stream Processing &amp; Hybrid SLA Engine (Apache Spark 3.5.7)</h2>
+<p>
+  Stream analytics run inside the <code>2048m</code> <code>spark</code> container as two independent PySpark Structured Streaming processes launched with <code>--master local[2] --driver-memory 512m</code>: <code>spark/clinic_job/job.py</code> (Spark UI on port <code>4040</code>) and <code>spark/pharmacy_job/job.py</code> (Spark UI on port <code>4041</code>). Each job runs <strong>two concurrent <code>StreamingQuery</code> instances</strong> inside a single <code>SparkSession</code>—yielding <strong>4 active streaming queries total</strong>—with distinct checkpoint paths under <code>/checkpoints/</code>:
+</p>
+<ul>
+  <li><strong>Query 1 &amp; 3 (<code>clinic_events_and_state</code>, <code>pharmacy_events_and_state</code>):</strong> <code>outputMode("update")</code>, checkpoints <code>/checkpoints/clinic_job/events</code> and <code>/checkpoints/pharmacy_job/events</code>. Persists cleaned events, folds per-entity state transitions within each micro-batch, upserts live queue and room state monotonically into PostgreSQL, and evaluates SLA alerts atomically.</li>
+  <li><strong>Query 2 &amp; 4 (<code>clinic_1m_windowed_metrics</code>, <code>pharmacy_1m_windowed_metrics</code>):</strong> <code>outputMode("append")</code>, checkpoints <code>/checkpoints/clinic_job/metrics</code> and <code>/checkpoints/pharmacy_job/metrics</code>. Computes 1-minute tumbling-window KPIs natively in Spark SQL and upserts finalized windows into <code>clinic_metrics</code> and <code>pharmacy_metrics</code>.</li>
+</ul>
+
+<div class="callout">
+  <div class="callout-title">Architectural Trade-Off: Why 3-Second Micro-Batch Triggers?</div>
+  Both jobs use <code>trigger(processingTime="3 seconds")</code> with <code>maxOffsetsPerTrigger=2000</code> and <code>shuffle_partitions=3</code> rather than sub-second triggers (e.g., 250–500 ms). Sub-second micro-batches in Spark Structured Streaming dramatically multiply checkpoint metadata commits, task scheduling overhead, and PostgreSQL write-lock contention across four concurrent queries sharing one 2 GB container—without improving user-perceived freshness because the operations dashboard refreshes every <strong>5 seconds</strong>. A 3-second trigger guarantees that every dashboard poll observes fresh state while keeping JVM memory and DB locks low. For true sub-second, event-at-a-time processing (e.g., ICU bedside telemetry requiring &lt;100 ms latency), <strong>Apache Flink</strong> would be the appropriate streaming runtime.
+</div>
+
+<h3>7.1 Native Windowed KPIs: Watermarked 2-Way Stream-Stream Joins</h3>
+<p>
+  Computing accurate stage durations (<code>CHECK_IN &rarr; CONSULT_START</code> wait time, <code>CONSULT_START &rarr; CONSULT_END</code> consultation duration, <code>RX_RECEIVED &rarr; DISPENSE_START</code> pharmacy wait, and <code>RX_RECEIVED &rarr; DISPENSED</code> turnaround) natively in Structured Streaming requires joining start and end events from the same Kafka topic under bounded state. Both jobs implement a lean 2-way stream-stream inner join with <code>METRIC_WATERMARK_DELAY = "5 seconds"</code> and <code>JOIN_TIME_BOUND = "INTERVAL 60 SECONDS"</code>, followed by <code>groupBy(F.window("event_time", "1 minute"), ...)</code> in <code>append</code> mode. Because the join retains state up to 60 seconds and the watermark lags event time by 5 seconds, finalized 1-minute windows emit deterministically once event time advances past <code>window_end + 65s</code>. In <code>pharmacy_job</code>, <code>F.explode(F.array(F.col("p.counter_id"), F.lit("ALL")))</code> computes both per-counter metrics and the overall <code>ALL</code> pharmacy rollup in a single tumbling-window operator.
+</p>
+
+<div class="code-caption">Listing 1 &mdash; Excerpt from <code>spark/clinic_job/job.py</code>: 2-Way Watermarked Join &amp; 1-Minute Tumbling Window</div>
+<div class="code-block">paired = (
+    starts_stream.alias("s")
+    .join(
+        ends_stream.alias("e"),
+        F.expr("s.visit_id = e.visit_id AND s.stage = e.stage "
+               "AND e.end_time &gt;= s.start_time "
+               "AND e.end_time &lt;= s.start_time + INTERVAL 60 SECONDS"),
+        how="inner",
+    )
+    .select(
+        F.col("e.department"), F.col("e.stage"), F.col("e.end_time").alias("event_time"),
+        F.greatest(F.lit(0.0),
+                   F.col("e.end_time").cast("double") - F.col("s.start_time").cast("double")
+        ).alias("duration_seconds"),
+    )
+)
+windowed = paired.groupBy(F.window(F.col("event_time"), "1 minute"), F.col("department")).agg(...)</div>
+
+<h3>7.2 Hybrid SLA Alerting Architecture &amp; Advisory-Lock Serialization</h3>
+<p>
+  Purely Kafka-driven streaming jobs cannot detect elapsed-time SLA violations when no new events arrive on a topic. To solve this fundamental streaming gap, the platform pairs Spark's event-driven <code>foreachBatch</code> evaluation with two <code>BackgroundAlertSweeper</code> daemon threads (<code>spark/common/db.py</code>) executing every <strong>5.0 seconds</strong> (<code>ALERT_SWEEP_INTERVAL_SECONDS=5.0</code>). Both execution paths invoke the exact same transactional routine (<code>evaluate_clinic_alerts_in_tx</code> / <code>evaluate_pharmacy_alerts_in_tx</code>), serialized per domain with transaction-scoped PostgreSQL advisory locks (<code>SELECT pg_advisory_xact_lock(17001)</code> for Clinic; <code>17002</code> for Pharmacy) so concurrent micro-batches and sweeps never race or duplicate alerts.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Alert Type &amp; Key Pattern</th>
+      <th style="width: 11%;">Domain</th>
+      <th style="width: 16%;">SLA Threshold</th>
+      <th style="width: 24%;">Escalation Rule (<code>CRITICAL</code>)</th>
+      <th style="width: 25%;">Auto-Resolution Condition</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>CLINIC_PATIENT_WAIT_DELAY</code><br><code>CLINIC_WAIT:{visit_id}</code></td>
+      <td><code>CLINIC</code></td>
+      <td><code>&ge; 10.0 s</code> live wait</td>
+      <td>Wait <code>&ge; 20.0 s</code> (2&times;) or <code>priority = CRITICAL</code></td>
+      <td>Visit transitions to <code>IN_CONSULT</code> or <code>COMPLETED</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CLINIC_DEPT_QUEUE_HIGH</code><br><code>CLINIC_DEPT_QUEUE:{dept}</code></td>
+      <td><code>CLINIC</code></td>
+      <td><code>&ge; 5</code> waiting pts</td>
+      <td>Waiting count <code>&ge; 10</code> (2&times;)</td>
+      <td>Department waiting count drops below 5.</td>
+    </tr>
+    <tr>
+      <td><code>PHARMACY_RX_WAIT_DELAY</code><br><code>PHARMACY_WAIT:{rx_id}</code></td>
+      <td><code>PHARMACY</code></td>
+      <td><code>&ge; 10.0 s</code> elapsed</td>
+      <td>Elapsed <code>&ge; 20.0 s</code> (2&times;) or <code>priority = CRITICAL</code></td>
+      <td>Prescription transitions to <code>DISPENSED</code>.</td>
+    </tr>
+    <tr>
+      <td><code>PHARMACY_QUEUE_HIGH</code><br><code>PHARMACY_QUEUE:ALL</code> / <code>:{cid}</code></td>
+      <td><code>PHARMACY</code></td>
+      <td><code>&ge; 8</code> total active<br><code>&ge; 4</code> per counter</td>
+      <td>Total <code>&ge; 16</code> or per-counter <code>&ge; 8</code> (2&times;)</td>
+      <td>Active (<code>WAITING + DISPENSING</code>) drops below threshold.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 8 -->
+<h2><span class="sec-num">8</span>Database Schema &amp; Optimization (PostgreSQL 16)</h2>
+<p>
+  Defined idempotently in <code>database/init/01_schema.sql</code> inside database <code>clinic_queue</code>, the relational schema comprises <strong>8 tables</strong> organized into four functional tiers—append-only cleaned event logs, live operational state tables, 1-minute windowed KPI metric tables, and deduplicated operational alerts—all enforced with strict <code>CHECK</code> constraints and <code>TIMESTAMPTZ</code> UTC columns.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 21%;">Table Name</th>
+      <th style="width: 17%;">Primary / Unique Key</th>
+      <th style="width: 27%;">Purpose &amp; Upsert Semantics</th>
+      <th style="width: 35%;">Key Composite &amp; Partial Indexes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>clinic_events</code></td>
+      <td><code>event_id</code> (UUID PK)</td>
+      <td>Append-only cleaned clinic log + raw <code>JSONB</code> payload (<code>ON CONFLICT DO NOTHING</code>).</td>
+      <td><code>idx_clinic_events_time</code>, partial <code>idx_clinic_events_visit</code> (<code>WHERE visit_id IS NOT NULL</code>), <code>idx_clinic_events_dept_type_time</code>, partial <code>idx_clinic_events_room_time</code>, <code>idx_clinic_events_ingested</code>.</td>
+    </tr>
+    <tr>
+      <td><code>pharmacy_events</code></td>
+      <td><code>event_id</code> (UUID PK)</td>
+      <td>Append-only cleaned pharmacy log + raw <code>JSONB</code> payload (<code>ON CONFLICT DO NOTHING</code>).</td>
+      <td><code>idx_pharmacy_events_time</code>, <code>idx_pharmacy_events_rx</code>, <code>idx_pharmacy_events_counter_type_time</code>, <code>idx_pharmacy_events_ingested</code>.</td>
+    </tr>
+    <tr>
+      <td><code>active_clinic_queue</code></td>
+      <td><code>visit_id</code> (PK)</td>
+      <td>Monotonic visit state (<code>WAITING &rarr; IN_CONSULT &rarr; COMPLETED</code>); retains completed rows to block replay resurrection.</td>
+      <td>Partial <code>idx_active_clinic_queue_waiting</code> (<code>WHERE status = 'WAITING'</code>), partial <code>idx_active_clinic_queue_live</code> (<code>WHERE status IN ('WAITING','IN_CONSULT')</code>).</td>
+    </tr>
+    <tr>
+      <td><code>active_pharmacy_queue</code></td>
+      <td><code>prescription_id</code> (PK)</td>
+      <td>Monotonic Rx state (<code>WAITING &rarr; DISPENSING &rarr; DISPENSED</code>) + stale <code>DISPENSING</code> reconciliation.</td>
+      <td>Partial <code>idx_active_pharmacy_queue_waiting</code>, partial <code>idx_active_pharmacy_queue_live</code>, partial <code>idx_active_pharmacy_queue_dept_live</code>.</td>
+    </tr>
+    <tr>
+      <td><code>room_status</code></td>
+      <td><code>room_id</code> (PK)</td>
+      <td>Latest live state per room guarded by <code>WHERE room_status.last_event_time &lt;= EXCLUDED.last_event_time</code>.</td>
+      <td>Composite <code>idx_room_status_dept_status</code> (<code>department, status</code>).</td>
+    </tr>
+    <tr>
+      <td><code>clinic_metrics</code></td>
+      <td><code>(window_start, window_end, department)</code></td>
+      <td>Spark 1-minute tumbling KPIs + live waiting snapshot (<code>COALESCE</code> merge on conflict).</td>
+      <td><code>idx_clinic_metrics_dept_window</code>, <code>idx_clinic_metrics_window_end</code>.</td>
+    </tr>
+    <tr>
+      <td><code>pharmacy_metrics</code></td>
+      <td><code>(window_start, window_end, counter_id)</code></td>
+      <td>Spark 1-minute per-counter and <code>'ALL'</code> rollup KPIs + active queue depth.</td>
+      <td><code>idx_pharmacy_metrics_counter_window</code>, <code>idx_pharmacy_metrics_window_end</code>.</td>
+    </tr>
+    <tr>
+      <td><code>operational_alerts</code></td>
+      <td><code>alert_id</code> (PK)<br><code>alert_key</code> (UNIQUE)</td>
+      <td>Deduplicated SLA alert lifecycle; preserves original <code>triggered_at</code> while active, sets <code>resolved_at</code> on clearance.</td>
+      <td>Partial <code>idx_operational_alerts_active</code> (<code>WHERE is_active = TRUE</code>), partial <code>idx_operational_alerts_resolved</code> (<code>WHERE is_active = FALSE</code>), <code>idx_operational_alerts_entity</code>, <code>idx_operational_alerts_dept_active</code>, <code>idx_operational_alerts_triggered</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>8.1 Idempotent Monotonic Upserts &amp; Stale <code>DISPENSING</code> Reconciliation</h3>
+<p>
+  Both Spark jobs bulk-upsert via <code>psycopg2.extras.execute_values</code> inside atomic UTC transactions. Retaining <code>COMPLETED</code> and <code>DISPENSED</code> rows in the live queue tables prevents replayed Kafka messages from resurrecting finished visits, while partial indexes (<code>WHERE status = 'WAITING'</code> and <code>WHERE status IN ('WAITING', 'DISPENSING')</code>) keep operational queries O(active queue) regardless of historical table size. Status updates compute <code>GREATEST</code> over numeric lifecycle ranks (1 &rarr; 2 &rarr; 3), and timestamps use <code>LEAST</code> for start times and <code>GREATEST</code> for end times so durations remain non-negative even under out-of-order delivery.
+</p>
+<p>
+  In addition, because each pharmacy counter serves only one active prescription at a time, <code>_upsert_active_pharmacy_queue()</code> reconciles any orphaned <code>DISPENSING</code> rows left behind by an abruptly killed producer: whenever a newer <code>DISPENSE_START</code> arrives on a counter, any earlier <code>DISPENSING</code> row on that counter older than <code>latest_start_ts - INTERVAL '15 seconds'</code> is automatically closed to <code>DISPENSED</code> (the 15-second grace period safely avoids interfering with single-batch cross-partition splits).
+</p>
+
+<!-- SECTION 9 -->
+<h2><span class="sec-num">9</span>Real-Time Operations Dashboard (Streamlit)</h2>
+<p>
+  The executive operations portal (<code>dashboard/app.py</code>, <code>dashboard/db.py</code>, <code>dashboard/styles.py</code>) renders a clinical light-mode command center on <code>http://localhost:8501</code>. All telemetry reads execute over short-lived read-only UTC PostgreSQL connections (<code>default_transaction_read_only=on</code>), while Streamlit's native <code>st.fragment(run_every=refresh_delta)</code> refreshes both the sidebar telemetry block and the live clinical body every <strong>5 seconds</strong> by default (configurable to <code>3s</code>, <code>5s</code>, <code>10s</code>, or <code>Off</code>, plus an instant <em>Refresh Now</em> trigger).
+</p>
+
+<ul>
+  <li><strong>5-Card KPI Strip:</strong> Clearly separates <em>live queue pressure</em> (<code>CLINIC WAITING QUEUE</code>, <code>CLINIC LIVE QUEUE WAIT</code>, <code>PHARMACY ACTIVE QUEUE</code>, <code>PHARMACY LIVE QUEUE WAIT</code>) from Spark's <em>1-minute completed window averages</em> shown as sub-metrics, alongside the <code>ACTIVE SLA ESCALATIONS</code> counter displaying critical, warning, and cumulative auto-resolved tallies.</li>
+  <li><strong>Single-Line SLA Escalation Banner:</strong> Summarizes active breaches across all four alert categories (Clinic Wait, Dept Queue, Rx Wait, Rx Queue) in real time and directs operators to the dedicated audit view.</li>
+  <li><strong>Outpatient Consultation Room Board:</strong> 10-card live status grid color-coded by <code>OCCUPIED</code>, <code>AVAILABLE</code>, <code>CLEANING</code>, and <code>OUT_OF_SERVICE</code>, showing assigned physician, active <code>visit_id</code>, <code>patient_id</code>, and last UTC event timestamp.</li>
+  <li><strong>Five Specialized Tabs &amp; Operational Filters:</strong> <em>Floor &amp; Overview</em> (room board + department queue &amp; pharmacy load Plotly bar charts with dashed SLA lines), <em>Clinic Queue &amp; Wait Times</em> (1m completed wait/consult time-series + filterable active queue table with stale-row detection), <em>Pharmacy Queue &amp; Turnaround</em> (per-counter cards, 1m turnaround/throughput charts, live Rx queue), <em>SLA Alerts &amp; Escalations</em> (filterable active breaches + <em>Auto-Resolved Alerts Audit</em> with exact resolution duration), and <em>Live Event Log</em> (latest 20 cleaned events per domain). Sidebar filters scope every view dynamically by <em>Clinic Department</em> and <em>Pharmacy Counter</em>, and a checkbox-guarded <em>Demo Controls</em> expander supports safe one-click table resets.</li>
+</ul>
+
+<figure>
+  <img src="screenshots/dashboard_overview.png" alt="Streamlit Real-Time Outpatient Clinic and Pharmacy Operations Dashboard during busy surge">
+  <figcaption>
+    <strong>Figure 1 &mdash; Live Streamlit Operations Dashboard (<code>busy</code> Surge Capture at 23:58:41 UTC):</strong> Displays 9,457 total persisted events (7,345 clinic, 2,112 pharmacy), 19 waiting clinic patients (General Medicine at 9/5 and Cardiology at 7/5 breaching the red dashed SLA threshold), 16 active pharmacy prescriptions across <code>PHARM-C1</code>&ndash;<code>PHARM-C3</code> (5, 5, and 6 active Rx exceeding the 4-Rx counter SLA), the 10-room Outpatient Consultation Room Board (7 occupied, 2 available, 1 cleaning), and 19 active SLA escalations alongside 611 previously auto-resolved alerts.
+  </figcaption>
+</figure>
+
+<!-- SECTION 10 -->
+<h2><span class="sec-num">10</span>Operational Automation, Live Verification &amp; Engineering Challenges Solved</h2>
+
+<h3>10.1 Lifecycle Automation (<code>demo.ps1</code>)</h3>
+<p>
+  To guarantee repeatable live demonstrations without cross-layer state drift, <code>demo.ps1</code> automates three primary lifecycle commands—<code>.\demo.ps1 start</code>, <code>.\demo.ps1 reset</code>, and <code>.\demo.ps1 status</code>—supplemented by an internal <code>Stop-SparkJobs</code> shutdown routine and standard <code>docker compose -f infra/docker-compose.yml down</code> for full container teardown:
+</p>
+<ul>
+  <li><strong><code>start</code>:</strong> Detects host port <code>5432</code> conflicts (auto-falling back to <code>5433</code>), starts Docker Compose, applies <code>01_schema.sql</code>, verifies all 6 Kafka topics, waits for the NiFi HTTPS API, runs <code>nifi/deploy_flow.py</code>, launches both Spark streaming jobs, and prints cluster status.</li>
+  <li><strong><code>reset</code>:</strong> Performs a strictly synchronized 4-layer clean slate—gracefully stops both Spark jobs (<code>TERM</code> with 10s grace, then <code>KILL</code>), stops NiFi's <code>Clinic-Pharmacy-ETL</code> Process Group and empties all internal connection queues so buffered FlowFiles cannot leak, deletes and recreates all 6 Kafka topics, wipes <code>/checkpoints/clinic_job</code> and <code>/checkpoints/pharmacy_job</code>, truncates all 8 PostgreSQL tables with <code>RESTART IDENTITY</code>, and restarts NiFi and Spark.</li>
+  <li><strong><code>status</code>:</strong> Displays Docker container health, active Spark PIDs and RSS memory usage, Kafka topic partition descriptors, and live row counts across all 8 PostgreSQL tables.</li>
+</ul>
+
+<h3>10.2 End-to-End Live Verification (<code>busy</code> Surge Profile)</h3>
+<p>
+  Full-stack verification was executed via <code>.\generator\.venv\Scripts\python.exe generator\simulator.py --bootstrap-servers localhost:29092 --mode busy --bad-event-rate 0.10 --speed 2.0</code>. Figure 2 captures simultaneous live telemetry across PostgreSQL, Kafka, and Spark during steady-state peak operation:
+</p>
+<ul>
+  <li><strong>NiFi Cleansing &amp; Sub-Second Ingestion Latency (Top-Right Pane):</strong> Live consumption of <code>clinic-events-clean</code> confirms canonical UTC millisecond <code>event_time</code>, normalized uppercase enums, and NiFi-stamped <code>ingested_at</code> showing <strong>75&ndash;103 ms</strong> end-to-end NiFi latency (e.g., <code>23:57:20.425Z &rarr; 23:57:20.528Z</code> and <code>23:57:20.655Z &rarr; 23:57:20.730Z</code>). All injected invalid events (~5% of total traffic) were quarantined to <code>*-dlq</code> with zero schema errors reaching Spark or PostgreSQL.</li>
+  <li><strong>Spark 3-Second Cadence &amp; Hybrid Sweeper Harmony (Bottom-Right Pane):</strong> Both <code>clinic_job</code> (<code>batch=83</code> at <code>23:57:15,693</code> and <code>batch=84</code> at <code>23:57:18,246</code>, 64 events/batch, 10 rooms, 25&ndash;26 visits) and <code>pharmacy_job</code> (18&ndash;22 events/batch, 13&ndash;16 prescriptions) sustained stable 3-second micro-batches while <code>[clinic-sweep]</code> and <code>[pharmacy-sweep]</code> ran lock-free on their 5-second cadence, resolving 1&ndash;6 stale alerts per batch cleanly.</li>
+  <li><strong>Windowed KPI Mathematical Accuracy (Left Pane):</strong> Querying <code>clinic_metrics</code> verifies high-weight departments breaching the 10s wait SLA (General Medicine <code>10.85s</code> across 51 consults; Cardiology <code>11.33s</code> across 44 consults) while lighter departments remain healthy (Orthopedics <code>0.91s</code>, Dermatology <code>0.88s</code>, Pediatrics <code>6.37s</code>), and every department's average consult duration (<code>1.70s&ndash;1.78s</code>) matches the theoretical mean of <code>(2.2, 4.6)s / 2.0 = 1.70s</code>. Querying <code>pharmacy_metrics</code> confirms exact rollup reconciliation: <code>PHARM-C1</code> (<code>42</code>) + <code>PHARM-C2</code> (<code>43</code>) + <code>PHARM-C3</code> (<code>42</code>) = <code>ALL</code> (<code>127</code> dispensed; weighted turnaround <code>7.88s</code>, wait <code>6.60s</code>).</li>
+</ul>
+
+<figure>
+  <img src="screenshots/terminals_live.png" alt="Three-terminal live verification showing PostgreSQL windowed metrics, Kafka clean stream, and Spark Structured Streaming logs">
+  <figcaption>
+    <strong>Figure 2 &mdash; Three-Terminal Live Pipeline Verification (<code>busy</code> Mode, <code>speed=2.0x</code>, <code>bad-event-rate=0.10</code>):</strong> <em>Left:</em> PostgreSQL <code>clinic_metrics</code> and <code>pharmacy_metrics</code> showing 1-minute tumbling-window KPIs with exact per-counter rollup reconciliation (<code>42+43+42=127</code>). <em>Top-Right:</em> Canonical NiFi-cleaned JSON events on <code>clinic-events-clean</code> displaying 75&ndash;103 ms <code>ingested_at</code> latency. <em>Bottom-Right:</em> Live <code>clinic_job</code> and <code>pharmacy_job</code> logs confirming 3-second micro-batch commits, alert auto-resolution, and 5-second background sweeper execution.
+  </figcaption>
+</figure>
+
+<h3>10.3 Key Engineering Challenges Solved</h3>
+
+<div class="challenge-card">
+  <strong class="ch-title">1. Spark Container Memory Exhaustion (OOM) &amp; Micro-Batch Backpressure</strong>
+  Running four stateful streaming queries across two JVMs inside a single <code>2048m</code> container initially risked driver OOM under burst replay. Resolved by capping each driver at <code>--driver-memory 512m</code>, fixing <code>spark.sql.shuffle.partitions=3</code> (down from Spark's default 200), setting <code>maxOffsetsPerTrigger=2000</code>, bounding UI history retention (<code>retainedJobs=50</code>, <code>retainedStages=50</code>, <code>retainedTasks=500</code>, <code>minBatchesToRetain=5</code>), and enforcing a tight 60-second join bound with 5-second watermarks.
+</div>
+
+<div class="challenge-card">
+  <strong class="ch-title">2. Unbounded <code>busy</code>-Mode Queue Overload</strong>
+  Under sustained 2&times; surge traffic with one Cardiology room out of service, arrival rates exceeded steady-state service capacity, causing monotonically growing queues and runaway alert counts. Resolved by adding configurable queueing backpressure caps (<code>max_waiting_per_dept=10</code> and <code>max_pharmacy_waiting_per_counter=5</code>) in <code>ModeProfile</code>, maintaining sustained SLA breaches and realistic resolution cycles without unbounded accumulation.
+</div>
+
+<div class="challenge-card">
+  <strong class="ch-title">3. <code>AVAILABLE</code> Consultation Room Turnover Flicker</strong>
+  Emitting an intermediate <code>ROOM_STATUS=AVAILABLE</code> event between <code>CLEANING</code> and immediate next-patient dispatch caused the dashboard room board to flicker momentarily green while patients were actively waiting. Resolved in <code>_on_room_cleaned()</code> and <code>_on_room_break_end()</code> by invoking <code>_on_consult_start(room)</code> directly whenever the department queue is non-empty, transitioning cleanly from <code>CLEANING</code> / <code>OUT_OF_SERVICE</code> straight to <code>OCCUPIED</code>.
+</div>
+
+<div class="challenge-card">
+  <strong class="ch-title">4. Abrupt Simulator Exit Ghost Rows (<code>IN_CONSULT</code> / <code>DISPENSING</code>)</strong>
+  Terminating the simulator mid-run left active visits and prescriptions permanently stuck in <code>IN_CONSULT</code> or <code>DISPENSING</code>, skewing dashboard KPIs and keeping SLA alerts permanently open. Solved on two layers: <code>_close_in_flight_on_exit()</code> emits graceful closing events on shutdown, and <code>dashboard/db.py</code> cross-joins <code>active_clinic_queue</code> against <code>room_status</code> to flag any unclosed <code>IN_CONSULT</code> rows as <code>STALE</code>.
+</div>
+
+<div class="challenge-card">
+  <strong class="ch-title">5. Stale Pharmacy <code>DISPENSING</code> Row Reconciliation</strong>
+  Even if a producer crashes abruptly (e.g., <code>SIGKILL</code>) bypassing <code>finally:</code>, a single pharmacy counter cannot physically dispense two prescriptions simultaneously over an extended period. Resolved in <code>spark/pharmacy_job/job.py</code> by reconciling older <code>DISPENSING</code> rows on the same <code>counter_id</code> to <code>DISPENSED</code> whenever a newer <code>DISPENSE_START</code> arrives more than 15 seconds later, preserving accuracy across single-batch partition splits.
+</div>
+
+<!-- SECTION 11 -->
+<h2><span class="sec-num">11</span>Conclusion &amp; Future Work</h2>
+<p>
+  This project demonstrates a production-inspired, fault-tolerant real-time analytics pipeline tailored to outpatient clinic and pharmacy operations. By combining Kafka KRaft entity-keyed partitioning, programmatic Apache NiFi 2.10.0 schema validation and DLQ quarantine, Apache Spark 3.5.7 watermarked Structured Streaming, PostgreSQL 16 partial-indexed monotonic upserts with advisory-locked SLA sweepers, and a 5-second auto-refreshing Streamlit command center, the platform achieves full end-to-end observability, strict data quality isolation, and continuous SLA enforcement under sustained peak load.
+</p>
+
+<h3>Recommended Production Roadmap</h3>
+<ul>
+  <li><strong>High-Availability Multi-Broker Kafka Cluster:</strong> Scale from single-node KRaft (<code>RF=1</code>) to a 3-broker KRaft ensemble with <code>replication-factor=3</code>, <code>min.insync.replicas=2</code>, and SASL/TLS encryption across internal and external listeners.</li>
+  <li><strong>Apache Flink for Sub-Second Event-Time Processing:</strong> Migrate ultra-low-latency clinical alerting and stateful CEP (Complex Event Processing) patterns to Apache Flink with RocksDB state backends and processing-time timers—eliminating the need for an external PostgreSQL background sweeper when sub-second SLA escalation is required.</li>
+  <li><strong>Observability Stack (Prometheus &amp; Grafana):</strong> Export Kafka JMX consumer-lag metrics, NiFi FlowFile queue depth and DLQ ratios, Spark streaming batch duration histograms, and PostgreSQL lock wait metrics into Prometheus and Grafana for automated infrastructure alerting.</li>
+  <li><strong>Predictive Wait-Time Forecasting (ML):</strong> Train gradient-boosted or temporal forecasting models on historical <code>clinic_events</code>, <code>room_status</code>, and <code>pharmacy_events</code> logs to display real-time predicted patient wait times on clinic kiosks and proactively trigger staffing escalations before SLA thresholds are breached.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,840 @@
+/* Authentic Clinical EHR Light-Mode Stylesheet for Project 17 Dashboard
+ * Zero external CDN dependencies — uses crisp local system sans & monospace stacks.
+ */
+
+:root {
+  --bg-app: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-sidebar: #F1F5F9;
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-primary: #0369A1;
+  --accent-blue: #0284C7;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+/* Base clinical shell & typography */
+html, body, [class*="css"], .stApp {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+/* Hide Streamlit developer chrome while keeping sidebar toggle */
+#MainMenu, footer, [data-testid="stDecoration"], [data-testid="stToolbarActions"],
+.stDeployButton, [data-testid="stStatusWidget"] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+header[data-testid="stHeader"] {
+  background: transparent !important;
+  height: 2.0rem !important;
+}
+
+.block-container {
+  padding-top: 0.75rem !important;
+  padding-bottom: 2.0rem !important;
+  padding-left: 1.6rem !important;
+  padding-right: 1.6rem !important;
+  max-width: 1640px !important;
+}
+
+/* Strict tabular figures across all numbers, timers, KPIs & tables */
+.tabular, .kpi-value, .kpi-sub, .ehr-clock, .ehr-table td,
+.room-time, .counter-stat-val, .health-val, .sb-sla-v, .sla-sum-val {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Native Streamlit bordered containers styled as crisp white clinical cards */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  padding: 14px 16px 6px 16px !important;
+}
+
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+  background-color: #F1F5F9 !important;
+  border-right: 1px solid #E2E8F0 !important;
+}
+
+section[data-testid="stSidebar"] .block-container {
+  padding-top: 1.0rem !important;
+  padding-left: 1.0rem !important;
+  padding-right: 1.0rem !important;
+}
+
+.sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 12px 0;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 12px;
+}
+
+.sb-brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: #E0F2FE;
+  color: #0369A1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sb-brand-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.sb-brand-sub {
+  font-size: 0.72rem;
+  color: #64748B;
+  margin-top: 1px;
+}
+
+.sb-section-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+  margin: 14px 0 6px 0;
+}
+
+.sb-health-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.sb-health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 0.77rem;
+}
+
+.sb-health-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sb-health-key {
+  color: #475569;
+}
+
+.health-val {
+  color: #0F172A;
+  font-weight: 600;
+}
+
+.sb-sla-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.sb-sla-chip {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.sb-sla-k {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sb-sla-v {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-top: 2px;
+}
+
+/* Restrained clinical buttons */
+.stButton > button {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 6px !important;
+  font-size: 0.80rem !important;
+  font-weight: 600 !important;
+  padding: 0.38rem 0.85rem !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.stButton > button:hover:not(:disabled) {
+  border-color: #0369A1 !important;
+  background-color: #F8FAFC !important;
+  color: #0369A1 !important;
+}
+
+.stButton > button:disabled {
+  background-color: #F8FAFC !important;
+  color: #94A3B8 !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: none !important;
+}
+
+/* Slim Hospital Top Bar */
+.ehr-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  margin-bottom: 12px;
+}
+
+.ehr-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ehr-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: #E0F2FE;
+  color: #0369A1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ehr-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.ehr-subtitle {
+  font-size: 0.76rem;
+  color: #64748B;
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ehr-topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ehr-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #DCFCE7;
+  color: #166534;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ehr-live-pill.offline {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+.ehr-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #16A34A;
+}
+
+.ehr-live-pill.offline .ehr-live-dot {
+  background-color: #DC2626;
+}
+
+.ehr-clock {
+  font-size: 0.74rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.ehr-filter-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: #E0F2FE;
+  color: #075985;
+  font-size: 0.69rem;
+  font-weight: 600;
+}
+
+/* 5-Card Clean KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1220px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+
+.kpi-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 13px 15px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-value {
+  font-size: 1.72rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 7px 0 6px 0;
+}
+
+.kpi-value.breach {
+  color: #B91C1C;
+}
+
+.kpi-sub {
+  font-size: 0.74rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+/* Compact Single-Line SLA Banner */
+.sla-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.79rem;
+  line-height: 1.4;
+}
+
+.sla-banner.breach {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #7F1D1D;
+}
+
+.sla-banner.healthy {
+  background-color: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #166534;
+}
+
+.sla-banner-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.sla-banner-hint {
+  font-size: 0.74rem;
+  color: #991B1B;
+  font-weight: 500;
+}
+
+/* Accessible Pastel Clinical Status Pills */
+.ehr-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.ehr-pill-healthy  { background-color: #DCFCE7; color: #166534; }
+.ehr-pill-active   { background-color: #E0F2FE; color: #075985; }
+.ehr-pill-warning  { background-color: #FEF3C7; color: #92400E; }
+.ehr-pill-critical { background-color: #FEE2E2; color: #991B1B; }
+.ehr-pill-neutral  { background-color: #F1F5F9; color: #475569; }
+
+/* Lazy View Navigation Bar (st.segmented_control & horizontal st.radio fallback) */
+.ehr-nav-wrap {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+div[data-testid="stButtonGroup"] {
+  gap: 6px;
+}
+
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+div[data-testid="stRadio"] > div[role="radiogroup"] label {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+}
+
+div[data-testid="stRadio"] > div[role="radiogroup"] label:has(input:checked) {
+  background-color: #E0F2FE;
+  border-color: #0369A1;
+  color: #0369A1;
+  font-weight: 600;
+}
+
+/* Section Headers */
+.ehr-sec-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 10px 0;
+}
+
+.ehr-sec-title {
+  font-size: 0.90rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.01em;
+}
+
+.ehr-sec-meta {
+  font-size: 0.74rem;
+  color: #64748B;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Panel Titles inside White Chart Cards */
+.ehr-panel-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 2px;
+}
+
+.ehr-panel-sub {
+  font-size: 0.73rem;
+  color: #64748B;
+  margin-bottom: 4px;
+}
+
+/* Outpatient Consultation Room Board (5x2 Flat White Tiles) */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1260px) {
+  .room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.room-tile {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 11px 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+}
+
+.room-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.room-id {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.room-mid {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.room-dept {
+  color: #475569;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-doc {
+  color: #0F172A;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.room-bottom {
+  border-top: 1px solid #F1F5F9;
+  padding-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.room-patient-line {
+  font-size: 0.73rem;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.room-visit {
+  color: #0369A1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-ready {
+  color: #64748B;
+  font-style: normal;
+}
+
+.room-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.69rem;
+  color: #64748B;
+}
+
+/* Pharmacy Counter Summary Cards (3-column Clean White Tiles) */
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 900px) {
+  .counter-grid { grid-template-columns: 1fr; }
+}
+
+.counter-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 13px 15px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.counter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.counter-title {
+  font-size: 0.90rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.counter-pharm {
+  font-size: 0.73rem;
+  color: #64748B;
+  margin-top: 1px;
+}
+
+.counter-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #F1F5F9;
+  border-bottom: 1px solid #F1F5F9;
+  padding: 8px 0;
+  margin-bottom: 9px;
+}
+
+.counter-stat-col {
+  padding: 0 8px;
+  border-right: 1px solid #F1F5F9;
+}
+
+.counter-stat-col:first-child { padding-left: 0; }
+.counter-stat-col:last-child  { border-right: none; padding-right: 0; }
+
+.counter-stat-k {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.counter-stat-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-top: 2px;
+}
+
+.counter-stat-val.breach { color: #B91C1C; }
+
+.counter-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: #E2E8F0;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.counter-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.counter-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #475569;
+}
+
+/* SLA Alerts Summary Strip */
+.sla-sum-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1024px) {
+  .sla-sum-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .sla-sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.sla-sum-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 10px 13px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.sla-sum-k {
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+
+.sla-sum-val {
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-top: 3px;
+}
+
+.sla-sum-val.breach  { color: #B91C1C; }
+.sla-sum-val.healthy { color: #166534; }
+
+/* Inline Informational Note */
+.ehr-note {
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-size: 0.75rem;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+/* Clean Clinical Data Tables */
+.ehr-table-wrap {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow: auto;
+  max-height: 440px;
+  margin-bottom: 14px;
+}
+
+.ehr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.ehr-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #F8FAFC;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid #E2E8F0;
+  white-space: nowrap;
+}
+
+.ehr-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #0F172A;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ehr-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+.ehr-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.id-link {
+  color: #0369A1;
+  font-weight: 600;
+}
+
+.muted-cell {
+  color: #64748B;
+}
+
+.timer-ok       { color: #0F172A; font-weight: 500; }
+.timer-warning  { color: #92400E; font-weight: 600; }
+.timer-critical { color: #B91C1C; font-weight: 700; }
+
+/* Empty State Panel */
+.ehr-empty {
+  background-color: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 8px;
+  padding: 24px 18px;
+  text-align: center;
+  color: #64748B;
+  font-size: 0.80rem;
+  margin-bottom: 12px;
+}
+
+.ehr-empty strong {
+  color: #0F172A;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+}
+
+/* Expander clean clinical surface */
+[data-testid="stExpander"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 8px !important;
+}
